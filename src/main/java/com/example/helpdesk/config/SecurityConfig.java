@@ -21,11 +21,13 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 
 import java.nio.charset.StandardCharsets;
 
+// centraliza a segurança da aplicação inteira
 @Configuration
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        // quando falta credencial (ou ela está errada), devolve 401 em json
         AuthenticationEntryPoint entradaNaoAutenticada = (request, response, exception) -> {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"HelpDesk Pro\"");
@@ -34,6 +36,7 @@ public class SecurityConfig {
             response.getWriter().write("{\"erro\":\"Autenticação necessária\"}");
         };
 
+        // quando o usuário está logado mas não tem o perfil certo, devolve 403 em json
         AccessDeniedHandler acessoNegado = (request, response, exception) -> {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -42,12 +45,18 @@ public class SecurityConfig {
         };
 
         http
+                // a api é stateless e só aceita json, então libero o csrf apenas em /chamados/**
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/chamados/**"))
+                // sem sessão e sem cookie: cada requisição manda o basic auth de novo
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizacao -> autorizacao
+                        // apagar chamado é só pro admin
                         .requestMatchers(HttpMethod.DELETE, "/chamados/**").hasRole("ADMIN")
+                        // criar, listar e atualizar pode ser user ou admin
                         .requestMatchers("/chamados/**").hasAnyRole("USER", "ADMIN")
+                        // qualquer outra rota (inclusive a página) precisa de login
                         .anyRequest().authenticated())
+                // login via http basic usando o entrypoint que responde json
                 .httpBasic(basico -> basico.authenticationEntryPoint(entradaNaoAutenticada))
                 .exceptionHandling(excecao -> excecao
                         .authenticationEntryPoint(entradaNaoAutenticada)
@@ -58,6 +67,7 @@ public class SecurityConfig {
         return http.build();
     }
 
+    // monta os dois usuários em memória (só pra estudo, reinicia e eles voltam)
     @Bean
     public UserDetailsService userDetailsService(
             @Value("${app.security.user.username}") String usuarioUser,
@@ -68,6 +78,7 @@ public class SecurityConfig {
 
         UserDetails user = User.withUsername(usuarioUser)
                 .password(passwordEncoder.encode(senhaUser))
+                // roles("USER") vira ROLE_USER internamente no spring security
                 .roles("USER")
                 .build();
 
@@ -81,6 +92,7 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
+        // bcrypt faz o hash da senha, então ela nunca fica salva em texto puro
         return new BCryptPasswordEncoder();
     }
 }

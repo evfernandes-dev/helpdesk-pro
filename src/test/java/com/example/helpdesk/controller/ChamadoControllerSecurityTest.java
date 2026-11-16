@@ -32,8 +32,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+// sobe só a parte web + segurança, sem precisar de mysql
 @WebMvcTest(ChamadoController.class)
 @Import(SecurityConfig.class)
+// fixa as credenciais do teste pra não depender das variáveis de ambiente
 @TestPropertySource(properties = {
         "app.security.user.username=user",
         "app.security.user.password=user123",
@@ -50,6 +52,7 @@ class ChamadoControllerSecurityTest {
     @Autowired
     private MockMvc mockMvc;
 
+    // o service é fake aqui; o foco é testar quem pode acessar o quê
     @MockitoBean
     private ChamadoService chamadoService;
 
@@ -108,6 +111,7 @@ class ChamadoControllerSecurityTest {
 
     @Test
     void usuarioUserNaoPodeExcluirChamado() throws Exception {
+        // user comum pode criar, mas não pode apagar
         mockMvc.perform(delete("/chamados/1").with(httpBasic(USUARIO, SENHA_USUARIO)))
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -126,6 +130,7 @@ class ChamadoControllerSecurityTest {
 
     @Test
     void requisicaoSemAutenticacaoRecebe401() throws Exception {
+        // sem credencial nenhuma tem que receber 401
         mockMvc.perform(get("/chamados"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("Basic")))
@@ -135,6 +140,7 @@ class ChamadoControllerSecurityTest {
 
     @Test
     void requisicaoSemPermissaoRecebe403() throws Exception {
+        // logado como user, mas delete é só do admin, então 403
         mockMvc.perform(delete("/chamados/1").with(httpBasic(USUARIO, SENHA_USUARIO)))
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
