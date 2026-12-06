@@ -43,3 +43,7 @@ mvn test
 ```
 
 Study project. Not production ready.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
