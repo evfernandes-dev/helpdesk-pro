@@ -39,9 +39,9 @@ public class ChamadoService {
     public Chamado criar(Chamado chamado) {
         chamado.setId(null);
         chamado.setDataCriacao(LocalDateTime.now());
-        if (chamado.getStatus() == null) {
-            chamado.setStatus(StatusChamado.ABERTO);
-        }
+        chamado.setDataFechamento(null);
+        StatusChamado status = chamado.getStatus();
+        aplicarStatus(chamado, status == null ? StatusChamado.ABERTO : status);
         return chamadoRepository.save(chamado);
     }
 
