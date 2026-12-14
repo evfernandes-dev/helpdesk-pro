@@ -6,6 +6,10 @@ import com.example.helpdesk.model.StatusChamado;
 import com.example.helpdesk.repository.ChamadoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -108,7 +112,38 @@ class ChamadoServiceTest {
         assertNotNull(criado.getId());
         assertEquals(StatusChamado.ABERTO, criado.getStatus());
         assertNotNull(criado.getDataCriacao());
+        assertNull(criado.getDataFechamento());
         verify(chamadoRepository, times(1)).save(any(Chamado.class));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = StatusChamado.class, names = {"ABERTO", "EM_ANDAMENTO"})
+    void deveDescartarDataDeFechamentoAoCriarChamadoAtivo(StatusChamado status) {
+        Chamado chamado = new Chamado();
+        chamado.setStatus(status);
+        chamado.setDataFechamento(LocalDateTime.of(2000, 1, 1, 0, 0));
+        when(chamadoRepository.save(chamado)).thenReturn(chamado);
+
+        Chamado criado = chamadoService.criar(chamado);
+
+        assertEquals(status, criado.getStatus());
+        assertNull(criado.getDataFechamento());
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = "2000-01-01T00:00")
+    void deveDatarFechamentoNaCriacao(LocalDateTime dataEnviada) {
+        Chamado chamado = new Chamado();
+        chamado.setStatus(StatusChamado.FECHADO);
+        chamado.setDataFechamento(dataEnviada);
+        when(chamadoRepository.save(chamado)).thenReturn(chamado);
+
+        Chamado criado = chamadoService.criar(chamado);
+
+        assertEquals(StatusChamado.FECHADO, criado.getStatus());
+        assertNotNull(criado.getDataFechamento());
+        assertFalse(criado.getDataFechamento().isBefore(criado.getDataCriacao()));
     }
 
     @Test
