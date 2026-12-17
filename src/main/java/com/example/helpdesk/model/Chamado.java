@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
+/**
+ * Chamado de suporte, persistido na tabela {@code chamados}.
+ */
 @Entity
 @Table(name = "chamados")
 public class Chamado {
