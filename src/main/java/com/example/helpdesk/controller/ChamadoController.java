@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Endpoints REST de {@code /chamados}: listar, buscar, criar, atualizar e excluir.
+ */
 @RestController
 @RequestMapping("/chamados")
 public class ChamadoController {
