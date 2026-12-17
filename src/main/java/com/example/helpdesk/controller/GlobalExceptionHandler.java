@@ -10,6 +10,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import java.util.Map;
 
+/**
+ * Converte exceções em respostas JSON com o campo {@code erro} (400 ou 404).
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
