@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * Testes das regras de negócio do {@code ChamadoService}.
+ */
 class ChamadoServiceTest {
 
     @Mock
