@@ -33,6 +33,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // sobe só a parte web + segurança, sem precisar de mysql
+/**
+ * Testes de autenticação e permissão dos endpoints de chamados.
+ */
 @WebMvcTest(ChamadoController.class)
 @Import(SecurityConfig.class)
 // fixa as credenciais do teste pra não depender das variáveis de ambiente
