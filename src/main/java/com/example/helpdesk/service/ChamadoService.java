@@ -11,6 +11,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Regras de negócio dos chamados. Ao fechar, registra a data de fechamento; ao sair de FECHADO, limpa essa data.
+ */
 @Service
 @Transactional
 public class ChamadoService {
