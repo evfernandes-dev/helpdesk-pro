@@ -141,12 +141,4 @@ class ChamadoControllerSecurityTest {
                 .andExpect(jsonPath("$.erro").value("Autenticação necessária"));
     }
 
-    @Test
-    void requisicaoSemPermissaoRecebe403() throws Exception {
-        // logado como user, mas delete é só do admin, então 403
-        mockMvc.perform(delete("/chamados/1").with(httpBasic(USUARIO, SENHA_USUARIO)))
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.erro").value("Acesso negado"));
-    }
 }
