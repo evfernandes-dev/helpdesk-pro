@@ -1,5 +1,6 @@
 target/
-.mvn/
+.mvn/*
+!.mvn/wrapper/
 .idea/
 .vscode/
 *.iml
