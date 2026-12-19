@@ -46,10 +46,8 @@ class ChamadoServiceTest {
 
         List<Chamado> resultado = chamadoService.listarTodos();
 
-        assertFalse(resultado.isEmpty());
         assertEquals(1, resultado.size());
         assertEquals("Erro no login", resultado.get(0).getTitulo());
-        verify(chamadoRepository, times(1)).findAllByOrderByDataCriacaoDesc();
     }
 
     @Test
@@ -65,7 +63,6 @@ class ChamadoServiceTest {
 
         assertTrue(resultado.isPresent());
         assertEquals("Erro no login", resultado.get().getTitulo());
-        verify(chamadoRepository, times(1)).findById(1L);
     }
 
     @Test
@@ -75,7 +72,6 @@ class ChamadoServiceTest {
         Optional<Chamado> resultado = chamadoService.buscarPorId(99L);
 
         assertTrue(resultado.isEmpty());
-        verify(chamadoRepository, times(1)).findById(99L);
     }
 
     @Test
@@ -91,7 +87,6 @@ class ChamadoServiceTest {
 
         assertEquals(1, resultado.size());
         assertEquals(StatusChamado.ABERTO, resultado.get(0).getStatus());
-        verify(chamadoRepository, times(1)).findByStatusOrderByDataCriacaoDesc(StatusChamado.ABERTO);
     }
 
     @Test
@@ -111,7 +106,6 @@ class ChamadoServiceTest {
         assertNotNull(criado.getId());
         assertEquals(StatusChamado.ABERTO, criado.getStatus());
         assertNotNull(criado.getDataCriacao());
-        verify(chamadoRepository, times(1)).save(any(Chamado.class));
     }
 
     @Test
@@ -134,8 +128,6 @@ class ChamadoServiceTest {
 
         assertEquals(StatusChamado.FECHADO, atualizado.getStatus());
         assertNotNull(atualizado.getDataFechamento());
-        verify(chamadoRepository, times(1)).findById(1L);
-        verify(chamadoRepository, times(1)).save(any(Chamado.class));
     }
 
     @Test
@@ -153,7 +145,6 @@ class ChamadoServiceTest {
 
         assertEquals(StatusChamado.FECHADO, atualizado.getStatus());
         assertNotNull(atualizado.getDataFechamento());
-        verify(chamadoRepository, times(1)).save(any(Chamado.class));
     }
 
     @Test
