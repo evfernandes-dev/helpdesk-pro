@@ -8,15 +8,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -36,18 +41,41 @@ class ChamadoServiceTest {
     }
 
     @Test
-    void deveListarTodosOsChamados() {
+    void deveListarPaginadoDoMaisNovoParaOMaisAntigo() {
         Chamado chamado = new Chamado();
         chamado.setId(1L);
         chamado.setTitulo("Erro no login");
-        chamado.setDescricao("Não consigo logar no sistema");
+        when(chamadoRepository.findAll(any(Pageable.class)))
+                .thenAnswer(inv -> new PageImpl<>(List.of(chamado), inv.getArgument(0), 1));
 
-        when(chamadoRepository.findAllByOrderByDataCriacaoDesc()).thenReturn(Arrays.asList(chamado));
+        Page<Chamado> resultado = chamadoService.listar(null, 0, 20);
 
-        List<Chamado> resultado = chamadoService.listarTodos();
+        assertEquals(1, resultado.getTotalElements());
+        Pageable pedido = capturarPageable(false);
+        assertEquals(20, pedido.getPageSize());
+        assertEquals(Sort.Direction.DESC, pedido.getSort().getOrderFor("dataCriacao").getDirection());
+    }
 
-        assertEquals(1, resultado.size());
-        assertEquals("Erro no login", resultado.get(0).getTitulo());
+    @Test
+    void deveLimitarTamanhoEPaginaDaListagem() {
+        when(chamadoRepository.findAll(any(Pageable.class)))
+                .thenAnswer(inv -> new PageImpl<Chamado>(List.of(), inv.getArgument(0), 0));
+
+        chamadoService.listar(null, -5, 10_000);
+
+        Pageable pedido = capturarPageable(false);
+        assertEquals(0, pedido.getPageNumber());
+        assertEquals(ChamadoService.TAMANHO_MAXIMO_PAGINA, pedido.getPageSize());
+    }
+
+    private Pageable capturarPageable(boolean comStatus) {
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        if (comStatus) {
+            verify(chamadoRepository).findByStatus(any(StatusChamado.class), captor.capture());
+        } else {
+            verify(chamadoRepository).findAll(captor.capture());
+        }
+        return captor.getValue();
     }
 
     @Test
@@ -75,18 +103,18 @@ class ChamadoServiceTest {
     }
 
     @Test
-    void deveBuscarChamadosPorStatus() {
+    void deveFiltrarListagemPorStatus() {
         Chamado aberto = new Chamado();
         aberto.setId(1L);
         aberto.setStatus(StatusChamado.ABERTO);
+        when(chamadoRepository.findByStatus(eq(StatusChamado.ABERTO), any(Pageable.class)))
+                .thenAnswer(inv -> new PageImpl<>(List.of(aberto), inv.getArgument(1), 1));
 
-        when(chamadoRepository.findByStatusOrderByDataCriacaoDesc(StatusChamado.ABERTO))
-                .thenReturn(Arrays.asList(aberto));
+        Page<Chamado> resultado = chamadoService.listar(StatusChamado.ABERTO, 0, 20);
 
-        List<Chamado> resultado = chamadoService.buscarPorStatus(StatusChamado.ABERTO);
-
-        assertEquals(1, resultado.size());
-        assertEquals(StatusChamado.ABERTO, resultado.get(0).getStatus());
+        assertEquals(StatusChamado.ABERTO, resultado.getContent().get(0).getStatus());
+        capturarPageable(true);
+        verify(chamadoRepository, never()).findAll(any(Pageable.class));
     }
 
     @Test

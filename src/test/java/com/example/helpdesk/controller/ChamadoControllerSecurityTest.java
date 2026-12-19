@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
@@ -18,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
@@ -72,22 +74,24 @@ class ChamadoControllerSecurityTest {
 
     @Test
     void usuarioUserPodeListarChamados() throws Exception {
-        when(chamadoService.listarTodos()).thenReturn(List.of(chamado));
+        when(chamadoService.listar(null, 0, 20)).thenReturn(new PageImpl<>(List.of(chamado)));
 
         mockMvc.perform(get("/chamados").with(httpBasic(USUARIO, SENHA_USUARIO)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].titulo").value("Erro no login"));
+                .andExpect(jsonPath("$.itens[0].id").value(1))
+                .andExpect(jsonPath("$.itens[0].titulo").value("Erro no login"))
+                .andExpect(jsonPath("$.totalItens").value(1));
     }
 
     @Test
     void usuarioAdminPodeListarChamados() throws Exception {
-        when(chamadoService.listarTodos()).thenReturn(List.of(chamado));
+        when(chamadoService.listar(null, 0, 20)).thenReturn(new PageImpl<>(List.of(chamado)));
 
         mockMvc.perform(get("/chamados").with(httpBasic(ADMIN, SENHA_ADMIN)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].titulo").value("Erro no login"));
+                .andExpect(jsonPath("$.itens[0].id").value(1))
+                .andExpect(jsonPath("$.itens[0].titulo").value("Erro no login"))
+                .andExpect(jsonPath("$.totalItens").value(1));
     }
 
     @Test
@@ -139,6 +143,43 @@ class ChamadoControllerSecurityTest {
                 .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("Basic")))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.erro").value("Autenticação necessária"));
+    }
+
+    @Test
+    void criarIgnoraStatusEIdEnviadosPeloCliente() throws Exception {
+        when(chamadoService.criar(any(Chamado.class))).thenAnswer(invocation -> {
+            Chamado recebido = invocation.getArgument(0);
+            // o DTO não tem status nem id: o service recebe só título e descrição
+            assertNull(recebido.getStatus());
+            assertNull(recebido.getId());
+            recebido.setId(7L);
+            recebido.setStatus(StatusChamado.ABERTO);
+            return recebido;
+        });
+
+        mockMvc.perform(post("/chamados")
+                        .with(httpBasic(USUARIO, SENHA_USUARIO))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"id": 999, "titulo": "Impressora", "descricao": "Não imprime", "status": "FECHADO"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.status").value("ABERTO"));
+    }
+
+    @Test
+    void criarSemTituloRetorna400ComMensagem() throws Exception {
+        mockMvc.perform(post("/chamados")
+                        .with(httpBasic(USUARIO, SENHA_USUARIO))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"descricao": "Sem título"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value("titulo: O título não pode estar em branco"));
+
+        verify(chamadoService, never()).criar(any());
     }
 
 }

@@ -605,7 +605,8 @@
       estado.erroCarga = null;
       renderizar();
       try {
-        estado.chamados = await requisicao(API);
+        // a api é paginada; a tela mostra os 100 mais recentes e filtra no navegador
+        estado.chamados = (await requisicao(API + "?tamanho=100")).itens;
       } catch (erro) {
         estado.chamados = [];
         estado.erroCarga = erro.message;

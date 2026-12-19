@@ -4,11 +4,14 @@ import com.example.helpdesk.exception.ChamadoNotFoundException;
 import com.example.helpdesk.model.Chamado;
 import com.example.helpdesk.model.StatusChamado;
 import com.example.helpdesk.repository.ChamadoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -18,25 +21,33 @@ import java.util.Optional;
 @Transactional
 public class ChamadoService {
 
+    static final int TAMANHO_MAXIMO_PAGINA = 100;
+
+    // mais novos primeiro; o id desempata chamados criados no mesmo instante
+    private static final Sort ORDEM = Sort.by(Sort.Order.desc("dataCriacao"), Sort.Order.desc("id"));
+
     private final ChamadoRepository chamadoRepository;
 
     public ChamadoService(ChamadoRepository chamadoRepository) {
         this.chamadoRepository = chamadoRepository;
     }
 
+    /**
+     * Lista paginada, opcionalmente filtrada por status. Página negativa vira 0
+     * e o tamanho fica entre 1 e 100, para um cliente não pedir a tabela inteira.
+     */
     @Transactional(readOnly = true)
-    public List<Chamado> listarTodos() {
-        return chamadoRepository.findAllByOrderByDataCriacaoDesc();
+    public Page<Chamado> listar(StatusChamado status, int pagina, int tamanho) {
+        Pageable pageable = PageRequest.of(
+                Math.max(0, pagina), Math.min(Math.max(1, tamanho), TAMANHO_MAXIMO_PAGINA), ORDEM);
+        return status == null
+                ? chamadoRepository.findAll(pageable)
+                : chamadoRepository.findByStatus(status, pageable);
     }
 
     @Transactional(readOnly = true)
     public Optional<Chamado> buscarPorId(Long id) {
         return chamadoRepository.findById(id);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Chamado> buscarPorStatus(StatusChamado status) {
-        return chamadoRepository.findByStatusOrderByDataCriacaoDesc(status);
     }
 
     public Chamado criar(Chamado chamado) {
