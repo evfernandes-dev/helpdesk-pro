@@ -44,6 +44,8 @@ public class SecurityConfig {
                 // sem sessão e sem cookie: cada requisição manda o basic auth de novo
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizacao -> autorizacao
+                        // documentação da api é pública; os endpoints continuam exigindo login
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                         // apagar chamado é só pro admin
                         .requestMatchers(HttpMethod.DELETE, "/chamados/**").hasRole("ADMIN")
                         // criar, listar e atualizar pode ser user ou admin
