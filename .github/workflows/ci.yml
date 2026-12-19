@@ -15,4 +15,4 @@ jobs:
           java-version: '21'
           distribution: temurin
           cache: maven
-      - run: mvn -B test
+      - run: chmod +x mvnw && ./mvnw -B test
