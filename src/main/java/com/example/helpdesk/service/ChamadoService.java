@@ -49,8 +49,7 @@ public class ChamadoService {
     }
 
     public Chamado atualizar(Long id, Chamado chamadoAtualizado) {
-        Chamado chamado = chamadoRepository.findById(id)
-                .orElseThrow(() -> new ChamadoNotFoundException(id));
+        Chamado chamado = buscarOuLancar(id);
 
         if (chamadoAtualizado.getTitulo() != null && !chamadoAtualizado.getTitulo().isBlank()) {
             chamado.setTitulo(chamadoAtualizado.getTitulo());
@@ -66,11 +65,15 @@ public class ChamadoService {
     }
 
     public Chamado atualizarStatus(Long id, StatusChamado novoStatus) {
-        Chamado chamado = chamadoRepository.findById(id)
-                .orElseThrow(() -> new ChamadoNotFoundException(id));
+        Chamado chamado = buscarOuLancar(id);
 
         aplicarStatus(chamado, novoStatus);
         return chamadoRepository.save(chamado);
+    }
+
+    private Chamado buscarOuLancar(Long id) {
+        return chamadoRepository.findById(id)
+                .orElseThrow(() -> new ChamadoNotFoundException(id));
     }
 
     private void aplicarStatus(Chamado chamado, StatusChamado novoStatus) {
