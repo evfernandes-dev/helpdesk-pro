@@ -19,6 +19,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 // centraliza a segurança da aplicação inteira
@@ -29,20 +30,13 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         // quando falta credencial (ou ela está errada), devolve 401 em json
         AuthenticationEntryPoint entradaNaoAutenticada = (request, response, exception) -> {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"HelpDesk Pro\"");
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            response.getWriter().write("{\"erro\":\"Autenticação necessária\"}");
+            escreverErroJson(response, HttpServletResponse.SC_UNAUTHORIZED, "{\"erro\":\"Autenticação necessária\"}");
         };
 
         // quando o usuário está logado mas não tem o perfil certo, devolve 403 em json
-        AccessDeniedHandler acessoNegado = (request, response, exception) -> {
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            response.getWriter().write("{\"erro\":\"Acesso negado\"}");
-        };
+        AccessDeniedHandler acessoNegado = (request, response, exception) ->
+                escreverErroJson(response, HttpServletResponse.SC_FORBIDDEN, "{\"erro\":\"Acesso negado\"}");
 
         http
                 // a api é stateless e só aceita json, então libero o csrf apenas em /chamados/**
@@ -94,5 +88,12 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         // bcrypt faz o hash da senha, então ela nunca fica salva em texto puro
         return new BCryptPasswordEncoder();
+    }
+
+    private static void escreverErroJson(HttpServletResponse response, int status, String corpo) throws IOException {
+        response.setStatus(status);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.getWriter().write(corpo);
     }
 }
