@@ -61,6 +61,8 @@ public class SecurityConfig {
         return http.build();
     }
 
+    static final int TAMANHO_MINIMO_SENHA = 12;
+
     // monta os dois usuários em memória (só pra estudo, reinicia e eles voltam)
     @Bean
     public UserDetailsService userDetailsService(
@@ -69,6 +71,9 @@ public class SecurityConfig {
             @Value("${app.security.admin.username}") String usuarioAdmin,
             @Value("${app.security.admin.password}") String senhaAdmin,
             PasswordEncoder passwordEncoder) {
+
+        // falha no startup em vez de subir com senha vazia, fraca ou repetida
+        validarCredenciais(usuarioUser, senhaUser, usuarioAdmin, senhaAdmin);
 
         UserDetails user = User.withUsername(usuarioUser)
                 .password(passwordEncoder.encode(senhaUser))
@@ -88,6 +93,27 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         // bcrypt faz o hash da senha, então ela nunca fica salva em texto puro
         return new BCryptPasswordEncoder();
+    }
+
+    static void validarCredenciais(String usuarioUser, String senhaUser, String usuarioAdmin, String senhaAdmin) {
+        validarSenha("APP_USER_PASSWORD", senhaUser);
+        validarSenha("APP_ADMIN_PASSWORD", senhaAdmin);
+        if (usuarioUser.equals(usuarioAdmin)) {
+            throw new IllegalStateException("APP_USER_USERNAME e APP_ADMIN_USERNAME precisam ser diferentes.");
+        }
+        if (senhaUser.equals(senhaAdmin)) {
+            throw new IllegalStateException("APP_USER_PASSWORD e APP_ADMIN_PASSWORD precisam ser diferentes.");
+        }
+    }
+
+    private static void validarSenha(String variavel, String senha) {
+        if (senha == null || senha.isBlank()) {
+            throw new IllegalStateException(variavel + " não foi definida. Veja o .env.example.");
+        }
+        if (senha.length() < TAMANHO_MINIMO_SENHA) {
+            throw new IllegalStateException(
+                    variavel + " precisa ter pelo menos " + TAMANHO_MINIMO_SENHA + " caracteres.");
+        }
     }
 
     private static void escreverErroJson(HttpServletResponse response, int status, String corpo) throws IOException {

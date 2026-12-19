@@ -12,9 +12,9 @@ services:
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       # credenciais de estudo; dá pra sobrescrever no .env
       - APP_USER_USERNAME=${APP_USER_USERNAME:-user}
-      - APP_USER_PASSWORD=${APP_USER_PASSWORD:-user123}
+      - APP_USER_PASSWORD=${APP_USER_PASSWORD:?defina APP_USER_PASSWORD no .env}
       - APP_ADMIN_USERNAME=${APP_ADMIN_USERNAME:-admin}
-      - APP_ADMIN_PASSWORD=${APP_ADMIN_PASSWORD:-admin123}
+      - APP_ADMIN_PASSWORD=${APP_ADMIN_PASSWORD:?defina APP_ADMIN_PASSWORD no .env}
     depends_on:
       mysql:
         condition: service_healthy

@@ -13,19 +13,16 @@ Copy-Item .env.example .env
 docker compose up --build -d
 ```
 
-Open http://localhost:8080. Demo users:
+Before starting, set `APP_USER_PASSWORD` and `APP_ADMIN_PASSWORD` in `.env` (at least 12 characters each, and different from each other). There are no default passwords: the app refuses to start without them.
 
-| Role | Username | Password |
-| --- | --- | --- |
-| User | `user` | `user123` |
-| Admin | `admin` | `admin123` |
+Open http://localhost:8080 and log in as `user` or `admin` with the passwords you set.
 
 ## Run locally
 
 Requirements: Java 21, Maven and MySQL 8.
 
 1. Create the `helpdesk_pro` database.
-2. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`.
+2. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `APP_USER_PASSWORD` and `APP_ADMIN_PASSWORD`.
 3. Start the app:
 
 ```powershell

@@ -41,16 +41,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // fixa as credenciais do teste pra não depender das variáveis de ambiente
 @TestPropertySource(properties = {
         "app.security.user.username=user",
-        "app.security.user.password=user123",
+        "app.security.user.password=senha-user-teste",
         "app.security.admin.username=admin",
-        "app.security.admin.password=admin123"
+        "app.security.admin.password=senha-admin-teste"
 })
 class ChamadoControllerSecurityTest {
 
     private static final String USUARIO = "user";
-    private static final String SENHA_USUARIO = "user123";
+    private static final String SENHA_USUARIO = "senha-user-teste";
     private static final String ADMIN = "admin";
-    private static final String SENHA_ADMIN = "admin123";
+    private static final String SENHA_ADMIN = "senha-admin-teste";
 
     @Autowired
     private MockMvc mockMvc;
