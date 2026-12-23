@@ -36,10 +36,7 @@ public class ChamadoController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ChamadoResponse> buscarPorId(@PathVariable Long id) {
-        return chamadoService.buscarPorId(id)
-                .map(ChamadoResponse::from)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(ChamadoResponse.from(chamadoService.buscarPorId(id)));
     }
 
     @PostMapping

@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 /**
  * Regras de negócio dos chamados. Ao fechar, registra a data de fechamento; ao sair de FECHADO, limpa essa data.
@@ -46,8 +45,8 @@ public class ChamadoService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Chamado> buscarPorId(Long id) {
-        return chamadoRepository.findById(id);
+    public Chamado buscarPorId(Long id) {
+        return buscarOuLancar(id);
     }
 
     public Chamado criar(Chamado chamado) {

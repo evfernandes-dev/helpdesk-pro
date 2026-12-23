@@ -87,19 +87,14 @@ class ChamadoServiceTest {
 
         when(chamadoRepository.findById(1L)).thenReturn(Optional.of(chamado));
 
-        Optional<Chamado> resultado = chamadoService.buscarPorId(1L);
-
-        assertTrue(resultado.isPresent());
-        assertEquals("Erro no login", resultado.get().getTitulo());
+        assertEquals("Erro no login", chamadoService.buscarPorId(1L).getTitulo());
     }
 
     @Test
-    void deveRetornarVazioAoBuscarChamadoInexistente() {
+    void deveLancarExcecaoAoBuscarChamadoInexistente() {
         when(chamadoRepository.findById(99L)).thenReturn(Optional.empty());
 
-        Optional<Chamado> resultado = chamadoService.buscarPorId(99L);
-
-        assertTrue(resultado.isEmpty());
+        assertThrows(ChamadoNotFoundException.class, () -> chamadoService.buscarPorId(99L));
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.example.helpdesk.controller;
 
 import com.example.helpdesk.config.SecurityConfig;
+import com.example.helpdesk.exception.ChamadoNotFoundException;
 import com.example.helpdesk.model.Chamado;
 import com.example.helpdesk.model.StatusChamado;
 import com.example.helpdesk.service.ChamadoService;
@@ -202,6 +203,15 @@ class ChamadoControllerSecurityTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erro")
                         .value("Valor inválido para 'status': RESOLVIDO. Use ABERTO, EM_ANDAMENTO ou FECHADO"));
+    }
+
+    @Test
+    void chamadoInexistenteRetorna404ComMensagem() throws Exception {
+        when(chamadoService.buscarPorId(99L)).thenThrow(new ChamadoNotFoundException(99L));
+
+        mockMvc.perform(get("/chamados/99").with(httpBasic(USUARIO, SENHA_USUARIO)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.erro").value("Chamado não encontrado com ID: 99"));
     }
 
 }
