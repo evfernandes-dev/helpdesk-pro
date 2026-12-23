@@ -15,6 +15,7 @@ Support ticket REST API with role-based access and a simple web page.
 - **DTOs in and out.** The JPA entity is never bound to the request body, so a client cannot set `id`, `status` or dates on create.
 - **Paginated listing**, newest first, page size capped at 100.
 - **Closing a ticket stamps `dataFechamento`**; reopening clears it.
+- **Hibernate never changes the database.** `schema.sql` creates the table if it does not exist and `ddl-auto=validate` checks it on startup.
 
 ## Run with Docker
 
@@ -66,7 +67,7 @@ Status values: `ABERTO`, `EM_ANDAMENTO`, `FECHADO`.
 
 ## Known limits
 
-Study project. Users live in memory (two fixed accounts) and the schema is created by Hibernate (`ddl-auto=update`). Next steps: users in the database with JWT, Flyway migrations and integration tests on MySQL with Testcontainers.
+Study project. Users live in memory (two fixed accounts). `schema.sql` creates the table when it is missing and Hibernate only validates it, so changing a column in an existing database is a manual step. Next steps: users in the database with JWT, versioned migrations and integration tests on MySQL.
 
 ## License
 
