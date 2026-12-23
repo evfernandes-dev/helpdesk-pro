@@ -1,8 +1,11 @@
 package com.example.helpdesk.controller;
 
 import com.example.helpdesk.exception.ChamadoNotFoundException;
+import com.example.helpdesk.model.StatusChamado;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -32,10 +35,22 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, String>> tratarTipoInvalido(MethodArgumentTypeMismatchException ex) {
-        String mensagem = "Valor inválido para '" + ex.getName() + "': " + ex.getValue();
-        if ("status".equals(ex.getName())) {
-            mensagem += ". Use ABERTO, EM_ANDAMENTO ou FECHADO";
-        }
+        String mensagem = "status".equals(ex.getName())
+                ? statusInvalido(ex.getValue())
+                : "Valor inválido para '" + ex.getName() + "': " + ex.getValue();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("erro", mensagem));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> tratarCorpoInvalido(HttpMessageNotReadableException ex) {
+        String mensagem = ex.getCause() instanceof InvalidFormatException causa
+                && causa.getTargetType() == StatusChamado.class
+                ? statusInvalido(causa.getValue())
+                : "Corpo da requisição ausente ou inválido";
+        return ResponseEntity.badRequest().body(Map.of("erro", mensagem));
+    }
+
+    private String statusInvalido(Object valor) {
+        return "Valor inválido para 'status': " + valor + ". Use ABERTO, EM_ANDAMENTO ou FECHADO";
     }
 }

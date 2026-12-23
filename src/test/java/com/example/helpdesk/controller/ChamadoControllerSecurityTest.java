@@ -29,6 +29,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -180,6 +181,27 @@ class ChamadoControllerSecurityTest {
                 .andExpect(jsonPath("$.erro").value("titulo: O título não pode estar em branco"));
 
         verify(chamadoService, never()).criar(any());
+    }
+
+    @Test
+    void jsonInvalidoRespondeNoFormatoDeErroDaApi() throws Exception {
+        mockMvc.perform(post("/chamados")
+                        .with(httpBasic(USUARIO, SENHA_USUARIO))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"titulo\":"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value("Corpo da requisição ausente ou inválido"));
+    }
+
+    @Test
+    void statusInexistenteNoPutDizQuaisValoresUsar() throws Exception {
+        mockMvc.perform(put("/chamados/1")
+                        .with(httpBasic(USUARIO, SENHA_USUARIO))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"RESOLVIDO\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro")
+                        .value("Valor inválido para 'status': RESOLVIDO. Use ABERTO, EM_ANDAMENTO ou FECHADO"));
     }
 
 }
