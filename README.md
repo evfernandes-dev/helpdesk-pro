@@ -11,6 +11,7 @@ Support ticket REST API with role-based access and a simple web page.
 ## Design decisions
 
 - **HTTP Basic, stateless, BCrypt.** `USER` creates, lists and updates tickets; only `ADMIN` deletes. 401 and 403 come back as JSON.
+- **Tickets have no owner.** Any `USER` can read and edit every ticket, including the ones opened by other people.
 - **No default passwords.** The app refuses to start if `APP_USER_PASSWORD` or `APP_ADMIN_PASSWORD` is missing, shorter than 12 characters, or the same for both roles.
 - **DTOs in and out.** The JPA entity is never bound to the request body, so a client cannot set `id`, `status` or dates on create.
 - **Paginated listing**, newest first, page size capped at 100.
